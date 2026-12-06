@@ -59,11 +59,17 @@
      const zip = new JSZip();
      let total=0;
      for (const file of files) {
-       const response = await fetch(file.u);
-       if (!response.ok) throw new Error('Could not fetch ' + file.n + ' (HTTP ' + response.status + ').');
-       const blob = await response.blob(); total += blob.size;
-       if (total > 50*1024*1024) throw new Error('Total download exceeds the 50 MiB safety limit.');
-       zip.file(file.n, blob);
+       if (typeof file.text === 'string') {
+         total += new Blob([file.text]).size;
+         if (total > 50*1024*1024) throw new Error('Total content exceeds the 50 MiB safety limit.');
+         zip.file(file.n, file.text);
+       } else {
+         const response = await fetch(file.u);
+         if (!response.ok) throw new Error('Could not fetch ' + file.n + ' (HTTP ' + response.status + ').');
+         const blob = await response.blob(); total += blob.size;
+         if (total > 50*1024*1024) throw new Error('Total download exceeds the 50 MiB safety limit.');
+         zip.file(file.n, blob);
+       }
      }
      const blob = await zip.generateAsync({type:'blob',compression:'DEFLATE',compressionOptions:{level:6}});
      const link=document.createElement('a'), objectUrl=URL.createObjectURL(blob);
