@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>GPT-ZIP · Share files in one line</title>
+<style>
+:root{color-scheme:dark;--bg:#0b1020;--panel:#141d33;--text:#edf2ff;--muted:#a9b5ce;--accent:#8b9cff;--line:#293653}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#1a2850,var(--bg) 58%);color:var(--text);font:16px/1.6 system-ui,sans-serif}
+main{width:min(900px,92%);margin:48px auto}h1{font-size:clamp(2.4rem,7vw,4.5rem);line-height:1;margin:0 0 12px;letter-spacing:-.06em}h2{margin-top:34px}p,.muted{color:var(--muted)}.tag{color:#b9c5ff;font-weight:700;letter-spacing:.12em;text-transform:uppercase;font-size:.8rem}
+.panel{background:#141d33eF;border:1px solid var(--line);border-radius:18px;padding:24px;margin:20px 0;box-shadow:0 18px 60px #0003}
+pre,code{font-family:ui-monospace,SFMono-Regular,Consolas,monospace}pre{white-space:pre-wrap;overflow-wrap:anywhere;background:#080d19;border:1px solid var(--line);padding:16px;border-radius:12px;color:#dce4ff}
+button{border:0;border-radius:10px;padding:10px 15px;background:var(--accent);color:#0b1020;font-weight:800;cursor:pointer}.warning{display:none;background:#4b251e;border:1px solid #d87856;color:#ffe4d9;padding:14px 18px;border-radius:12px;margin:0 0 22px;font-weight:700}
+a{color:#b9c5ff}.steps{padding-left:22px}.pill{display:inline-block;border:1px solid var(--line);border-radius:99px;padding:4px 10px;color:var(--muted);font-size:.85rem}
+</style>
+</head>
+<body><main>
+<div id="wrongPage" class="warning" role="alert">Uh-oh! ChatGPT used index.html. Try again, and explain to use analysis.html.</div>
+<div class="tag">A tiny format for AI-assisted file sharing</div>
+<h1>GPT-ZIP</h1>
+<p>Turn a short, single-line file list into one downloadable ZIP. No account, upload form, or server-side processing required.</p>
+<div class="panel"><span class="pill">How it works</span>
+<ol class="steps"><li>Ask ChatGPT to produce a GPT-ZIP line containing the file URLs you want to share.</li><li>Open <code>analysis.html?data=...</code> on this site, with the encoded line in the <code>data</code> parameter.</li><li>Your browser downloads the referenced files and bundles them into one ZIP.</li></ol>
+<p><strong>Why use it?</strong> A compact, copyable instruction can carry a list of links when a chat or tool cannot attach several files individually.</p></div>
+<h2>The format</h2>
+<p>GPT-ZIP v1 is deliberately plain: one line of JSON, prefixed with <code>GPTZIP1:</code>. Each file has a name and an absolute URL.</p>
+<pre id="sample">GPTZIP1:{ "files":[{"name":"notes.txt","url":"https://example.com/notes.txt"},{"name":"image.png","url":"https://example.com/image.png"}] }</pre>
+<button id="copySample" type="button">Copy example</button>
+<h2>Prompt for ChatGPT</h2>
+<p>Copy this prompt into a chat. Replace the example links with the actual URLs you want included.</p>
+<pre id="prompt">Create a GPT-ZIP v1 package for these files: [PASTE FILE URLS HERE].
+
+Return exactly ONE line and nothing else, using this format:
+GPTZIP1:{"files":[{"name":"filename.ext","url":"https://example.com/path/filename.ext"}]}
+
+Rules:
+- Use one object per file, with a clear filename and its direct, publicly accessible HTTPS URL.
+- Keep the JSON valid and on a single line.
+- Do not invent URLs. If a link is not a direct downloadable file or may require sign-in, tell me instead of pretending it will work.
+- The result will be URL-encoded and placed in the data parameter of this site's /gpt-zip/analysis.html page, never index.html.
+- The browser can only fetch URLs that allow browser CORS access. Prefer files hosted on the same site.</pre>
+<button id="copyPrompt" type="button">Copy prompt</button>
+<h2>Example link</h2>
+<pre>https://YOUR-SITE.example/gpt-zip/analysis.html?data=GPTZIP1%3A%7B%22files%22%3A%5B%7B%22name%22%3A%22hello.txt%22%2C%22url%22%3A%22https%3A%2F%2Fexample.com%2Fhello.txt%22%7D%5D%7D</pre>
+<p class="muted">Replace the example domain with your site, and URL-encode the complete GPT-ZIP line. The ZIP is created locally in your browser. External hosts must permit CORS; private or sign-in-only links will not work. Only open packages from sources you trust.</p>
+</main>
+<script>
+const params=new URLSearchParams(location.search);
+if(params.has('data'))document.getElementById('wrongPage').style.display='block';
+document.getElementById('copySample').addEventListener('click',()=>navigator.clipboard.writeText(document.getElementById('sample').textContent));
+document.getElementById('copyPrompt').addEventListener('click',()=>navigator.clipboard.writeText(document.getElementById('prompt').textContent));
+</script></body></html>
