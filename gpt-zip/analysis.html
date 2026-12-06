@@ -29,13 +29,17 @@
  if (!raw) fail('No GPT-ZIP payload found. Add a ?data= parameter to this analysis.html URL.');
  else {
    try {
-     const encoded = raw.startsWith('GPTZIP1:') ? raw.slice(8) : raw;\n     const payload = JSON.parse(encoded);
-     if (!payload || payload.v !== 1 || !Array.isArray(payload.f) || payload.f.length < 1 || payload.f.length > 100) throw new Error('Unsupported payload. Expected {"v":1,"f":[...]} with 1–100 files.');
-     files = payload.f.map((entry,i) => {
-       if (!entry || typeof entry.u !== 'string' || !/^https?:\/\//i.test(entry.u)) throw new Error('File ' + (i+1) + ' needs an HTTP(S) URL.');
-       const url = new URL(entry.u);
+     const encoded = raw.startsWith('GPTZIP1:') ? raw.slice(8) : raw;
+     const payload = JSON.parse(encoded);
+     const entries = payload && Array.isArray(payload.files) ? payload.files : (payload && payload.v === 1 && Array.isArray(payload.f) ? payload.f.map(x => ({name:x.n,url:x.u})) : null);
+     if (!entries || entries.length < 1 || entries.length > 100) throw new Error('Unsupported payload. Expected GPTZIP1:{"files":[...]} with 1–100 files.');
+     files = entries.map((entry,i) => {
+       const fileUrl = entry && (entry.url || entry.u);
+       const fileName = entry && (entry.name || entry.n);
+       if (!entry || typeof fileUrl !== 'string' || !/^https?:\\/\\//i.test(fileUrl)) throw new Error('File ' + (i+1) + ' needs an HTTP(S) URL.');
+       const url = new URL(fileUrl);
        if (url.username || url.password) throw new Error('URLs containing credentials are not allowed.');
-       return { n:safeName(entry.n || ('file-' + (i+1))), u:url.href };
+       return { n:safeName(fileName || ('file-' + (i+1))), u:url.href };
      });
      status.className='status'; status.textContent='Payload validated. Ready to fetch ' + files.length + ' file(s).';
      details.innerHTML='<strong>Files to include</strong><ul class="files">'+files.map(f=>'<li></li>').join('')+'</ul>';
