@@ -17,31 +17,31 @@ a{color:#b9c5ff}.steps{padding-left:22px}.pill{display:inline-block;border:1px s
 <div id="wrongPage" class="warning" role="alert">Uh-oh! ChatGPT used index.html. Try again, and explain to use analysis.html.</div>
 <div class="tag">A tiny format for AI-assisted file sharing</div>
 <h1>GPT-ZIP</h1>
-<p>Turn a short, single-line file list into one downloadable ZIP. No account, upload form, or server-side processing required.</p>
+<p>Turn a short, single-line file list into one downloadable ZIP. Include direct URLs and/or text files written right into the payload.</p>
 <div class="panel"><span class="pill">How it works</span>
-<ol class="steps"><li>Ask ChatGPT to produce a GPT-ZIP line containing the file URLs you want to share.</li><li>Open <code>analysis.html?data=...</code> on this site, with the encoded line in the <code>data</code> parameter.</li><li>Your browser downloads the referenced files and bundles them into one ZIP.</li></ol>
+<ol class="steps"><li>Ask ChatGPT to produce a GPT-ZIP line containing direct file URLs and/or the contents of text files.</li><li>Open <code>analysis.html?data=...</code> on this site, with the encoded line in the <code>data</code> parameter.</li><li>Your browser downloads URL-based files, adds inline text files, and bundles everything into one ZIP.</li></ol>
 <p><strong>Why use it?</strong> A compact, copyable instruction can carry a list of links when a chat or tool cannot attach several files individually.</p></div>
 <h2>The format</h2>
-<p>GPT-ZIP v1 is deliberately plain: one line of JSON, prefixed with <code>GPTZIP1:</code>. Each file has a name and an absolute URL.</p>
-<pre id="sample">GPTZIP1:{ "files":[{"name":"notes.txt","url":"https://example.com/notes.txt"},{"name":"image.png","url":"https://example.com/image.png"}] }</pre>
+<p>GPT-ZIP v1 is deliberately plain: one line of JSON, prefixed with <code>GPTZIP1:</code>. Each file has a name and exactly one source: an absolute URL (<code>url</code>) or inline text (<code>text</code>).</p>
+<pre id="sample">GPTZIP1:{"files":[{"name":"notes.txt","text":"Hello from GPT-ZIP!\\nThis text is stored directly in the ZIP."},{"name":"image.png","url":"https://example.com/image.png"}]}</pre>
 <button id="copySample" type="button">Copy example</button>
 <h2>Prompt for ChatGPT</h2>
 <p>Copy this prompt into a chat. Replace the example links with the actual URLs you want included.</p>
-<pre id="prompt">Create a GPT-ZIP v1 package for these files: [PASTE FILE URLS HERE].
-
-Return exactly ONE line and nothing else, using this format:
-GPTZIP1:{"files":[{"name":"filename.ext","url":"https://example.com/path/filename.ext"}]}
+<pre id="prompt">Create a GPT-ZIP v1 package for the files I provide. Return exactly ONE single-line payload and nothing else, prefixed with GPTZIP1:, using this schema:
+{"files":[{"name":"filename.txt","text":"Exact text file contents here"},{"name":"image.png","url":"https://example.com/image.png"}]}
 
 Rules:
-- Use one object per file, with a clear filename and its direct, publicly accessible HTTPS URL.
-- Keep the JSON valid and on a single line.
-- Do not invent URLs. If a link is not a direct downloadable file or may require sign-in, tell me instead of pretending it will work.
-- The result will be URL-encoded and placed in the data parameter of this site's /gpt-zip/analysis.html page, never index.html.
-- The browser can only fetch URLs that allow browser CORS access. Prefer files hosted on the same site.</pre>
+- Include each file exactly once.
+- For text files, put the complete exact contents in the "text" string. Escape newlines as \\n, quotes as \\" and backslashes as \\\\ so the JSON stays valid. You may include source code, Markdown, HTML, CSS, JSON, or plain text this way.
+- For binary files, use a direct, publicly accessible HTTP(S) download URL in "url". Do not invent URLs.
+- Every file object must contain exactly one of "text" or "url".
+- Give each file a sensible relative path/name. Keep the entire GPT-ZIP payload on one line.
+- If a binary file has no direct URL, explain that it must be hosted first. Text files do not need hosting.
+- Tell me to open this site's /gpt-zip/analysis.html?data= URL with the payload URL-encoded after data=. Never direct me to index.html for processing.</pre>
 <button id="copyPrompt" type="button">Copy prompt</button>
 <h2>Example link</h2>
-<pre>https://YOUR-SITE.example/gpt-zip/analysis.html?data=GPTZIP1%3A%7B%22files%22%3A%5B%7B%22name%22%3A%22hello.txt%22%2C%22url%22%3A%22https%3A%2F%2Fexample.com%2Fhello.txt%22%7D%5D%7D</pre>
-<p class="muted">Replace the example domain with your site, and URL-encode the complete GPT-ZIP line. The ZIP is created locally in your browser. External hosts must permit CORS; private or sign-in-only links will not work. Only open packages from sources you trust.</p>
+<pre>https://YOUR-SITE.example/gpt-zip/analysis.html?data=GPTZIP1%3A%7B%22files%22%3A%5B%7B%22name%22%3A%22hello.txt%22%2C%22text%22%3A%22Hello%2520world!%22%7D%5D%7D</pre>
+<p class="muted">Replace the example domain with your site, and URL-encode the complete GPT-ZIP line. Text files are embedded directly. URL-based files are fetched by your browser, so external hosts must permit CORS; private or sign-in-only links will not work. Only open packages from sources you trust.</p>
 </main>
 <script>
 const params=new URLSearchParams(location.search);
