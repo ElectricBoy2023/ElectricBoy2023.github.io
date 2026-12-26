@@ -152,7 +152,8 @@
     if (role === "host") {
       history.push(message); if (history.length > 150) history.shift();
       addMessage(message, true); hostBroadcast(message);
-    } else if (activePeer?._channel?.readyState === "open") sendPeer(activePeer, message);
+    } else if (activePeer?._channel?.readyState === "open") { addMessage(message, true); sendPeer(activePeer, message); }
+    else status("You are not connected to the host yet.", "error");
   }
   els.createOffer.addEventListener("click", createHostOffer);
   els.connectGuest.addEventListener("click", connectGuest);
