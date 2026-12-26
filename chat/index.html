@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+  <meta name="theme-color" content="#100d1c">
+  <meta name="description" content="Winverse Chat - peer-to-peer chat for your local network.">
+  <title>Winverse Chat</title>
+  <link rel="icon" href="./icon.svg" type="image/svg+xml">
+  <link rel="manifest" href="./manifest.webmanifest">
+  <link rel="stylesheet" href="./styles.css">
+</head>
+<body>
+  <main class="shell">
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="Winverse Chat home"><span class="brand-mark">W</span><span>winverse<span class="brand-light">chat</span></span></a>
+      <span class="tag"><i></i> PEER TO PEER</span>
+    </header>
+
+    <section class="intro">
+      <p class="eyebrow">NO ACCOUNTS. NO CENTRAL CHAT SERVER.</p>
+      <h1>Your network.<br><span>Your conversation.</span></h1>
+      <p class="sub">A little chat room that connects browsers directly using WebRTC.</p>
+    </section>
+
+    <section class="panel setup" id="setupPanel">
+      <div class="field">
+        <label for="nickname">YOUR NICKNAME</label>
+        <input id="nickname" maxlength="24" autocomplete="nickname" placeholder="e.g. Winverse" value="">
+      </div>
+      <div class="mode-grid">
+        <button class="mode-card selected" id="hostMode" type="button">
+          <span class="mode-icon">＋</span><strong>Host a chat</strong><small>Start a room and invite people</small>
+        </button>
+        <button class="mode-card" id="joinMode" type="button">
+          <span class="mode-icon">↗</span><strong>Join a chat</strong><small>Connect using an invite offer</small>
+        </button>
+      </div>
+
+      <div id="hostSetup" class="mode-content">
+        <p class="hint">Create an invite for each person. Send them the offer text, then paste their answer back here. No server account needed.</p>
+        <button class="primary" id="createOffer">Create invite offer <span>→</span></button>
+        <div class="signal-box hidden" id="hostOfferBox">
+          <label for="hostOffer">INVITE OFFER · SEND THIS TO A GUEST</label>
+          <textarea id="hostOffer" rows="5" readonly></textarea>
+          <button class="secondary" id="copyOffer">Copy offer</button>
+          <label for="guestAnswer">GUEST ANSWER · PASTE THEIR RESPONSE HERE</label>
+          <textarea id="guestAnswer" rows="5" placeholder="Paste the answer text here..."></textarea>
+          <button class="primary" id="connectGuest">Connect guest</button>
+        </div>
+      </div>
+
+      <div id="joinSetup" class="mode-content hidden">
+        <p class="hint">Ask the host to create an invite offer and send it to you. Paste it below to generate your answer.</p>
+        <label for="remoteOffer">HOST INVITE OFFER</label>
+        <textarea id="remoteOffer" rows="5" placeholder="Paste the host's offer text here..."></textarea>
+        <button class="primary" id="createAnswer">Generate answer <span>→</span></button>
+        <div class="signal-box hidden" id="answerBox">
+          <label for="localAnswer">YOUR ANSWER · SEND THIS BACK TO THE HOST</label>
+          <textarea id="localAnswer" rows="5" readonly></textarea>
+          <button class="secondary" id="copyAnswer">Copy answer</button>
+          <p class="hint">Keep this page open while the host connects you.</p>
+        </div>
+      </div>
+      <p class="status" id="setupStatus" role="status">Ready when you are.</p>
+    </section>
+
+    <section class="panel chat hidden" id="chatPanel">
+      <div class="chat-head">
+        <div><p class="eyebrow">CONNECTED ROOM</p><h2 id="roomTitle">Winverse Chat</h2></div>
+        <div class="online"><i></i><span id="onlineCount">1</span> online</div>
+      </div>
+      <div class="messages" id="messages" aria-live="polite">
+        <div class="empty-state" id="emptyState"><span>✦</span><strong>It's quiet in here.</strong><small>Say something to start the conversation.</small></div>
+      </div>
+      <form class="composer" id="messageForm">
+        <input id="messageInput" maxlength="2000" autocomplete="off" placeholder="Write a message..." aria-label="Message">
+        <button class="send" type="submit" aria-label="Send message">↑</button>
+      </form>
+      <div class="chat-footer"><span id="connectionLabel">Direct encrypted WebRTC connection</span><button id="leaveChat" type="button">Leave chat</button></div>
+    </section>
+
+    <footer><span>WINVERSE CHAT · BETA</span><span>Built for the local network <b>✦</b></span></footer>
+  </main>
+  <script src="./app.js" defer></script>
+</body>
+</html>
